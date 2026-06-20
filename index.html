@@ -1,0 +1,431 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Pixel Untuk Kamu ❤️</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  /* Background Biru Gelap Modern */
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: #f1f5f9; 
+  padding-bottom: 50px;
+}
+
+/* BUTTON STYLE */
+button {
+  padding: 10px 15px;
+  margin: 5px;
+  border: none;
+  border-radius: 10px;
+  background: #2dd4bf; /* Warna Teal Cerah */
+  color: #0f172a;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+button:hover {
+  background: #5eead4;
+  transform: scale(1.05);
+}
+
+/* GAME CONTAINER */
+.game { display: none; margin-top: 20px; }
+
+/* PIXEL CHARACTER */
+.character-container {
+    width: 140px;
+    height: 140px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    margin: 20px auto;
+    padding: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+.character {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, 10px);
+}
+.pixel { width: 10px; height: 10px; }
+.skin { background: #f1c27d; }
+.none { background: transparent; }
+
+/* MINI GAME: MEMORY */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 60px);
+  gap: 10px;
+  justify-content: center;
+  margin-top: 10px;
+}
+.card {
+  width: 60px; height: 60px;
+  background: white;
+  color: #0f172a;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+/* MINI GAME: CATCH */
+#area {
+  width: 300px; height: 300px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.heart {
+  position: absolute;
+  font-size: 24px;
+  cursor: pointer;
+  user-select: none;
+  filter: drop-shadow(0 0 5px rgba(255,107,129,0.8));
+}
+
+/* MINI GAME: MUAY THAI */
+#target {
+  font-size: 30px;
+  position: relative;
+  cursor: pointer;
+  display: inline-block;
+  transition: left 0.2s ease;
+}
+
+/* POPUP PANEL */
+#popup {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.8);
+  justify-content: center;
+  align-items: center;
+  color: white;
+  z-index: 10;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 Game Pixel Untuk Kamu 💖</h1>
+
+<div class="character-container">
+    <div class="character" id="char"></div>
+</div>
+
+<button onclick="setMode('idle')" title="Gym Mode">🏋️‍♂️ Gym</button>
+<button onclick="setMode('boxing')" title="Tinju Mode">🥊 Tinju</button>
+<button onclick="setMode('kick')" title="Muay Thai Mode">🦵 Muay Thai</button>
+
+<br><br>
+
+<button onclick="show('guess')">Tebak</button>
+<button onclick="show('memory')">Memory</button>
+<button onclick="show('click')">Klik</button>
+<button onclick="show('catch')">Tangkap</button>
+<button onclick="show('boxing')">Boxing</button>
+<button onclick="show('muaythai')">Muay Thai</button>
+<button onclick="show('boss')">🔥 Boss</button>
+
+<h2 style="color: #6ee7b7;">Level Game: <span id="levelUI">1</span> (Total Skor: <span id="totalSkorUI">0</span>)</h2>
+
+<div id="guess" class="game">
+  <h3>Tebak Angka (1-10)</h3>
+  <input id="g" type="number" min="1" max="10" style="padding:8px; border-radius:5px; border:none; text-align:center;">
+  <button onclick="cek()">Tebak</button>
+  <p id="res"></p>
+</div>
+
+<div id="memory" class="game">
+  <h3>Cocokkan Buah</h3>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div id="click" class="game">
+  <h3>Klik Sebanyak Mungkin dalam 5 Detik!</h3>
+  <button onclick="startClickGame()">Mulai</button>
+  <h3 id="skor">0</h3>
+  <button onclick="klik()">KLIK!</button>
+</div>
+
+<div id="catch" class="game">
+  <h3>Tangkap Hati Berterbangan</h3>
+  <div id="area"></div>
+  <p>Score: <span id="c">0</span></p>
+</div>
+
+<div id="boxing" class="game">
+  <h3>Samsak Boxing</h3>
+  <button onclick="punch()">Pukul 🥊</button>
+  <p>Score: <span id="b">0</span></p>
+</div>
+
+<div id="muaythai" class="game">
+  <h3>Pukul Target Bergerak</h3>
+  <div style="width:300px; height:50px; background:white; margin:auto; position:relative; border-radius:5px; border:2px solid #2dd4bf;">
+    <div id="target">🎯</div>
+  </div>
+  <p>Score: <span id="m">0</span></p>
+</div>
+
+<div id="boss" class="game">
+  <h2>🥊 Boss Battle: Fathur</h2>
+  <p>HP Kamu: <span id="playerHPEl">100</span></p>
+  <p>HP Fathur: <span id="bossHPEl">150</span></p>
+  <button onclick="attack()">👊 Serang</button>
+  <button onclick="heal()">💖 Heal</button>
+  <p id="log" style="font-weight:bold; color:#fb7185;"></p>
+</div>
+
+<div id="popup">
+  <div style="background:#0f172a; border: 2px solid #2dd4bf; padding:20px; border-radius:10px; max-width: 80%;">
+    <p id="msg" style="font-size: 18px; font-weight: bold; color: #f1f5f9;"></p>
+    <button onclick="closePopup()">Tutup</button>
+  </div>
+</div>
+
+<script>
+// Logika perpindahan menu game
+function show(id){
+  document.querySelectorAll('.game').forEach(g => g.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+}
+
+/* LOGIKA GRAFIS PIXEL KARAKTER */
+const char = document.getElementById("char");
+const idle = ["000011100000","000111110000","000110110000","000111110000","000011100000","000010100000","000111110000","000101010000","000101010000","000100010000","001100011000","000000000000"];
+const boxingA = ["000011100000","000111110000","000110110000","000111110000","000011100000","001111000000","000111110000","000101010000","000101010000","000100010000","001100011000","000000000000"];
+const kick = ["000011100000","000111110000","000110110000","000111110000","000011100000","000010100000","000111110000","000101010000","000101011111","000100010000","001100011000","000000000000"];
+
+function draw(frame){
+  char.innerHTML = "";
+  frame.forEach(r => {
+    r.split("").forEach(p => {
+      let d = document.createElement("div");
+      d.className = "pixel";
+      if(p == "1") d.classList.add("skin");
+      else d.classList.add("none");
+      char.appendChild(d);
+    });
+  });
+}
+function setMode(m){
+  if(m == "idle") draw(idle);
+  if(m == "boxing") draw(boxingA);
+  if(m == "kick") draw(kick);
+}
+draw(idle); // Menggambar mode awal saat halaman dimuat
+
+/* PESAN DALAM POPUP */
+const msgs = [
+  "Maaf ya aku sering ga dengerin kamu 😔",
+  "Aku mau berubah jadi lebih baik ❤️",
+  "Terima kasih sudah bertahan 💖",
+  "Aku ga mau kehilangan kamu 😢"
+];
+function showMessage(){
+  document.getElementById("msg").innerText = msgs[Math.floor(Math.random() * msgs.length)];
+  document.getElementById("popup").style.display = "flex";
+}
+function closePopup(){
+  document.getElementById("popup").style.display = "none";
+}
+
+/* LOGIKA LEVEL DAN SKORING KESELURUHAN */
+let level = 1, totalScore = 0;
+function addScore(x){
+  totalScore += x;
+  document.getElementById("totalSkorUI").innerText = totalScore;
+  
+  if(totalScore >= 20 && level == 1){
+    level = 2;
+    alert("Selamat! Kamu naik ke Level 2! 🎉");
+  }
+  if(totalScore >= 50 && level == 2){
+    level = 3;
+    alert("Keren! Boss Battle Fathur sekarang sudah TERBUKA! 🔥");
+  }
+  document.getElementById("levelUI").innerText = level;
+}
+
+/* GAME 1: GUESS SCRIPT */
+let randomNumber = Math.floor(Math.random() * 10) + 1;
+function cek(){
+  const inputG = document.getElementById("g");
+  const res = document.getElementById("res");
+  if(inputG.value == randomNumber){
+    res.innerText = "Benar! 🎉";
+    showMessage();
+    addScore(5);
+    randomNumber = Math.floor(Math.random() * 10) + 1; 
+    inputG.value = "";
+  } else {
+    res.innerText = "Salah, coba lagi! 🤫";
+  }
+}
+
+/* GAME 2: MEMORY SCRIPT */
+let em = ["🍎","🍎","🍌","🍌","🍇","🍇","🍉","🍉"];
+em.sort(() => 0.5 - Math.random());
+let grid = document.getElementById("grid");
+let firstCard = null;
+let lockBoard = false;
+
+em.forEach(e => {
+  let c = document.createElement("div");
+  c.className = "card"; c.innerText = "?";
+  c.onclick = () => {
+    if(lockBoard || c === firstCard || c.innerText !== "?") return;
+    
+    c.innerText = e;
+    if(!firstCard){
+      firstCard = c;
+    } else {
+      if(firstCard.innerText !== c.innerText){
+        lockBoard = true;
+        setTimeout(() => {
+          c.innerText = "?";
+          firstCard.innerText = "?";
+          firstCard = null;
+          lockBoard = false;
+        }, 600);
+      } else {
+        firstCard = null;
+        addScore(3);
+        showMessage();
+      }
+    }
+  };
+  grid.appendChild(c);
+});
+
+/* GAME 3: CLICK SCRIPT */
+let clickScore = 0;
+let isPlaying = false;
+function startClickGame(){
+  if(isPlaying) return;
+  clickScore = 0;
+  isPlaying = true;
+  document.getElementById("skor").innerText = clickScore;
+  setTimeout(() => {
+    isPlaying = false;
+    if(clickScore >= 10) showMessage();
+    alert(`Waktu habis! Kamu mengklik sebanyak ${clickScore} kali.`);
+  }, 5000);
+}
+function klik(){
+  if(!isPlaying) return;
+  clickScore++;
+  document.getElementById("skor").innerText = clickScore;
+  addScore(1);
+}
+
+/* GAME 4: CATCH SCRIPT */
+let catchScore = 0;
+const area = document.getElementById("area");
+setInterval(() => {
+  if(document.getElementById("catch").style.display === "block"){
+    let h = document.createElement("div");
+    h.className = "heart"; h.innerText = "❤️";
+    h.style.left = Math.random() * 260 + "px";
+    h.style.top = Math.random() * 260 + "px";
+    h.onclick = () => {
+      catchScore++;
+      document.getElementById("c").innerText = catchScore;
+      addScore(1);
+      if(catchScore % 5 == 0) showMessage();
+      h.remove();
+    };
+    area.appendChild(h);
+    setTimeout(() => h.remove(), 2000);
+  }
+}, 1000);
+
+/* GAME 5: BOXING SCRIPT */
+let boxScore = 0;
+function punch(){
+  boxScore++;
+  document.getElementById("b").innerText = boxScore;
+  addScore(2);
+  if(boxScore % 10 == 0) showMessage();
+}
+
+/* GAME 6: MUAY THAI SCRIPT */
+let muayScore = 0;
+const target = document.getElementById("target");
+setInterval(() => {
+  target.style.left = Math.random() * 240 + "px";
+}, 1000);
+target.onclick = () => {
+  muayScore++;
+  document.getElementById("m").innerText = muayScore;
+  addScore(2);
+  if(muayScore % 5 == 0) showMessage();
+};
+
+/* SYSTEM BOSS BATTLE */
+let playerHP = 100, bossHP = 150;
+const pHP= document.getElementById("playerHPEl");
+const bHP = document.getElementById("bossHPEl");
+const log = document.getElementById("log");
+
+function updateBattleUI(){
+  playerHP = Math.max(0, playerHP);
+  bossHP = Math.max(0, bossHP);
+  pHP.innerText = playerHP;
+  bHP.innerText = bossHP;
+}
+
+function attack(){
+  if(level < 3){
+    alert("Eitss! Kumpulkan skor sampai 50 dulu untuk membuka Boss Battle!");
+    return;
+  }
+  if(playerHP <= 0 || bossHP <= 0) return;
+
+  let playerDamage = Math.floor(Math.random() * 15) + 5;
+  let bossDamage = Math.floor(Math.random() * 12) + 5;
+  
+  bossHP -= playerDamage;
+  playerHP -= bossDamage;
+  
+  log.innerText = `Kamu menyerang sebesar -${playerDamage} | Fathur membalas -${bossDamage}`;
+  updateBattleUI();
+  
+  if(bossHP <= 0){
+    setTimeout(() => { showMessage(); alert("Kamu menang melawan Fathur! 💖"); }, 200);
+  } else if(playerHP <= 0){
+    setTimeout(() => { alert("Kamu kalah! Coba gunakan Heal lebih sering 😢"); }, 200);
+  }
+}
+
+function heal(){
+  if(level < 3) return;
+  if(playerHP <= 0 || bossHP <= 0) return;
+
+  let healValue = Math.floor(Math.random() * 10) + 5;
+  playerHP += healValue;
+  log.innerText = `Kamu memulihkan darah sebesar +${healValue}`;
+  updateBattleUI();
+}
+</script>
+
+</body>
+</html>
+
+```
